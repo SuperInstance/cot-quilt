@@ -132,8 +132,9 @@ vs actual calls, FAIL rows explained, spend of record matches usage rows.
 
 ## Conventions
 
-- **Keys**: read at runtime from `/home/z/my-project/.env.keys` (Python loads it
-  directly and ONLY from there; Node uses process.env); mode 600; gitignored
+- **Keys**: read at runtime (Python: `$COT_KEYS_FILE`, else
+  `/home/z/my-project/.env.keys`, else repo-root `.env.keys`, then the environment;
+  Node uses process.env); mode 600; gitignored
   (`.env`, `.env.*`, `.env.keys`, `*.env`). Refer to credentials by ROLE ("the rolled
   deepseek credential"), never by value — including in commit messages.
 - **Receipts**: atomic writes (tmp + fsync + rename); append-only ledgers; every phase

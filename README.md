@@ -8,6 +8,27 @@ typesafe-inferred dependencies, cross-seed agreement is weight, divergences are
 alternate routes, and the larger model itself judges how thorough the decomposition
 has become and what is missing. The critique is folded back in as new cells.
 
+**What runs:** two pipelines (Python and Node), both needing paid API keys, and offline
+checks of the committed runs. **What is a sketch:** the merge, the routes and the judge
+scores; they come from a few runs, with no baseline and no human grading. **What is
+claimed here and not shown:** that the graph is the larger model's idea. It is what
+cheaper models made of the text the model wrote while reasoning, and that text is
+[often not faithful](https://arxiv.org/abs/2505.05410) to what drove the answer.
+
+## Run it without keys
+
+```bash
+git clone https://github.com/SuperInstance/cot-quilt.git
+cd cot-quilt
+python3 -m unittest discover -s tests     # stdlib only
+python3 tools/build_cot_viewer.py         # draws a committed run into cot-view/index.html
+node scripts/keyscan.mjs                  # Node 18+; scans for committed credentials
+```
+
+A live run is `python3 cot_decompose.py ["your prompt"]`, with `DEEPSEEK_API_KEY`,
+`TYPESAFE_API_KEY`, `DEEPINFRA_API_KEY` and `MOTHQUANTUM_API_KEY` set (or in a file
+named by `COT_KEYS_FILE`).
+
 ## Pipeline (one run = 6 receipted phases)
 
 ```
@@ -41,7 +62,8 @@ python3 cot_decompose.py --resume runs/<ts>-<slug>   # continue an interrupted r
 
 ## First receipted run (2026-10-01T185823Z, prompt: local budget-grant rule for a cellular graph)
 
-- Seeds 52840 / 25780 / 24417 — 48/48 bits from mothquantum, zero fail-closed.
+- Seeds 52840 / 25780 / 24417 — 48/48 bits from mothquantum, zero fail-closed (quantum
+  origin is as the service reports it).
 - 3/3 samples decomposed to 8 steps; 3 CoTs at 50–95 KB each (`sample-*-cot.md`).
 - Merge: 6 clusters (3× Task definition, 3× Local urgency score p/r, 3× Token holder
   moves locally, 2× Service lowers future priority, 3× Starvation risk, 3× Fairness
@@ -56,6 +78,11 @@ The judge finding is itself the payload: v4-pro's own multi-seed reasoning
 converged on *potential/resistance priority + token walk* but only diverged
 samples carried *aging* — the decomposition made the convergence/divergence
 structure of a large model's idea visible, per-cell.
+
+This is one prompt, one run, and the judge is the same model that wrote the chains of
+thought. A related method that measures which reasoning sentences matter, by resampling
+them, is [Thought Anchors](https://arxiv.org/abs/2506.19143) (Bogdan et al., 2025); the
+load scores here are a judge's opinion and have not been checked that way.
 
 ## Cell signature (drop into a quilt)
 

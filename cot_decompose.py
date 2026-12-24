@@ -41,11 +41,31 @@ Cell signature (drop into a quilt):
 import json, hashlib, os, sys, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 
-KEYS = {}
-for line in open('/home/z/my-project/.env.keys'):
-    if '=' in line and not line.startswith('#'):
-        k, v = line.strip().split('=', 1)
-        KEYS[k] = v
+ROOT = os.path.dirname(os.path.abspath(__file__))
+KEY_NAMES = ('DEEPSEEK_API_KEY', 'TYPESAFE_API_KEY', 'DEEPINFRA_API_KEY', 'MOTHQUANTUM_API_KEY')
+
+
+def _load_keys():
+    # COT_KEYS_FILE if set, else the fleet's key file, else .env.keys beside this script
+    # (gitignored). Environment variables fill whatever the file does not name.
+    paths = ([os.environ['COT_KEYS_FILE']] if os.environ.get('COT_KEYS_FILE')
+             else ['/home/z/my-project/.env.keys', os.path.join(ROOT, '.env.keys')])
+    keys = {}
+    for path in paths:
+        if os.path.isfile(path):
+            with open(path) as f:
+                for line in f:
+                    if '=' in line and not line.startswith('#'):
+                        k, v = line.strip().split('=', 1)
+                        keys[k] = v
+            break
+    for name in KEY_NAMES:
+        if name not in keys and os.environ.get(name):
+            keys[name] = os.environ[name]
+    return keys
+
+
+KEYS = _load_keys()
 
 import re
 
@@ -66,9 +86,9 @@ def scrub(text):
         return f'[{cls}-REDACTED]'
     return KEY_PAT.sub(_repl, str(text))
 
-DS_KEY = KEYS['DEEPSEEK_API_KEY']
-TS_KEY = KEYS['TYPESAFE_API_KEY']
-MQ_KEY = KEYS['MOTHQUANTUM_API_KEY']
+DS_KEY = KEYS.get('DEEPSEEK_API_KEY', '')
+TS_KEY = KEYS.get('TYPESAFE_API_KEY', '')
+MQ_KEY = KEYS.get('MOTHQUANTUM_API_KEY', '')
 DS_URL = 'https://api.deepseek.com/chat/completions'
 TS_URL = 'https://api.typesafe.ai/v1/systemone'
 MQ_URL = 'https://api.mothquantum.com/api/v1/engines/coin-toss-v1/process'
@@ -473,7 +493,7 @@ def run(prompt, n_seeds=3, lenses=None, outdir=None):
     lenses = lenses or DEFAULT_LENSES[:n_seeds]
     ts = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     slug = hashlib.sha1(prompt.encode()).hexdigest()[:8]
-    rdir = outdir or f'/home/z/my-project/cot-quilt/runs/{ts}-{slug}'
+    rdir = outdir or os.path.join(ROOT, 'runs', f'{ts}-{slug}')
     if outdir:
         os.makedirs(rdir, exist_ok=True)
         # resume: reload partial receipt
@@ -600,6 +620,9 @@ if __name__ == '__main__':
     ap.add_argument('prompt', nargs='?')
     ap.add_argument('--resume', help='run dir to resume (foreground chunk mode)')
     a = ap.parse_args()
+    missing = [k for k in KEY_NAMES if not KEYS.get(k)]
+    if missing:
+        sys.exit(f'missing keys: {", ".join(missing)} (set them, or point COT_KEYS_FILE at a key file)')
     prompt = a.prompt or (
         'Design a minimal local algorithm that decides which cell of a cellular graph receives the next unit of '
         'computation budget, given per-cell potential and resistance values. The rule must use only a cell and its '

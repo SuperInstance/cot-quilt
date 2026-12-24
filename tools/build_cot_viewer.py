@@ -5,7 +5,12 @@ boxes, cluster->cluster edges derived by mapping per-sample step edges through t
 merge clusters, critique row with full kind names."""
 import json, glob, os, math
 
-runs = sorted(glob.glob('/home/z/my-project/cot-quilt/runs/*/receipt.json'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# COT_VIEW_DIR, else the fleet's deploy folder where it exists, else ./cot-view
+OUT_DIR = os.environ.get('COT_VIEW_DIR') or (
+    '/home/z/my-project/cf-deploy/cot-view' if os.path.isdir('/home/z/my-project/cf-deploy')
+    else os.path.join(ROOT, 'cot-view'))
+runs = sorted(glob.glob(os.path.join(ROOT, 'runs', '*', 'receipt.json')))
 # complete runs only (a stray partial receipt from an abandoned resume must not win the sort)
 rec = None
 for rp in reversed(runs):
@@ -165,7 +170,7 @@ clusters → value cells · edges → links with p as dial weight · judge.gaps 
 repo: github.com/SuperInstance/cot-quilt · erised playground: erised-mirror.pages.dev</div>
 </body></html>"""
 
-os.makedirs('/home/z/my-project/cf-deploy/cot-view', exist_ok=True)
-with open('/home/z/my-project/cf-deploy/cot-view/index.html', 'w') as f:
+os.makedirs(OUT_DIR, exist_ok=True)
+with open(os.path.join(OUT_DIR, 'index.html'), 'w') as f:
     f.write(html)
 print('viewer v2 written; run =', run_id, '| cluster_edges', len(cluster_edges), '| clusters', len(clusters), '| div', len(divergent), '| crit', len(critique))

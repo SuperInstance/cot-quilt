@@ -58,10 +58,11 @@ EOF
 What CANNOT run without credentials and network: every live pipeline
 (`python3 cot_decompose.py`, `python3 playtest_routes.py`,
 `node scripts/export_organ_bundle.mjs`). They need `DEEPSEEK_API_KEY`,
-`TYPESAFE_API_KEY`, `DEEPINFRA_API_KEY`, and `MOTHQUANTUM_API_KEY` (a hard module-level
-requirement — `cot_decompose.py:71` KeyErrors without it; `WORKER_UPLOAD_TOKEN` is also
-needed for the organ upload). The Python pipeline reads keys ONLY from the key file
-(`/home/z/my-project/.env.keys` pattern — zero `os.environ` reads); Node clients
+`TYPESAFE_API_KEY`, `DEEPINFRA_API_KEY`, and `MOTHQUANTUM_API_KEY` (the script names any
+that are missing and stops; `WORKER_UPLOAD_TOKEN` is also needed for the organ upload).
+The Python pipeline reads keys from `$COT_KEYS_FILE`, else
+`/home/z/my-project/.env.keys`, else `.env.keys` in the repo root (gitignored), and takes
+any still missing from the environment; Node clients
 (`scripts/clients.mjs`) also read process env. Proof they ran: the committed
 receipts — `runs/20261001T185823Z-4bb8f5f5/receipt.json` (first receipted run: 48/48
 quantum seed bits, judge 6/10, graph v2), `runs/2026-10-01-run1/` (AUDIT + REMEDIATION
