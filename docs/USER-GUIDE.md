@@ -36,8 +36,9 @@ python3 --version # >= 3.9 for the Python pipeline
 ```
 
 Credentials (not included, never committed): `DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY`,
-`DEEPINFRA_API_KEY`, `MOTHQUANTUM_API_KEY`. The Python pipeline reads keys ONLY from the
-key file (`/home/z/my-project/.env.keys`, mode 600, gitignored — env vars are ignored);
+`DEEPINFRA_API_KEY`, `MOTHQUANTUM_API_KEY`. The Python pipeline reads keys from
+`$COT_KEYS_FILE`, else `/home/z/my-project/.env.keys`, else `.env.keys` in the repo root
+(mode 600, gitignored), and fills gaps from the environment;
 Node clients (`scripts/clients.mjs`) also read process env. The organ uploader
 additionally needs `WORKER_UPLOAD_TOKEN`.
 
@@ -72,7 +73,7 @@ sample cell: <a reasoning-step title from the FLEET-Q-REWIND-ORGAN graph>
 ### 1. Run the multi-seed Python pipeline (costs metered API spend)
 
 ```bash
-set -a; . /home/z/my-project/.env.keys; set +a   # the Python pipeline reads all FOUR keys from this file (env exports are ignored by it)
+set -a; . /home/z/my-project/.env.keys; set +a   # or export the four keys, or set COT_KEYS_FILE
 python3 cot_decompose.py
 # 6 phases: SEEDS (mothquantum bits, fail-closed) → COT (3× v4-pro under lenses)
 # → SPLIT (flash ≤8 typed steps) → WIRE (typesafe battery: loads + deps)
@@ -111,9 +112,9 @@ python3 playtest_routes.py
 python3 tools/build_cot_viewer.py    # v2 renderer (multi-line labels, cluster edges)
 ```
 
-`tools/build_cot_viewer.py` writes to the HARDCODED path
-`/home/z/my-project/cf-deploy/cot-view/index.html` (`tools/build_cot_viewer.py:169`); on
-any other machine edit the path first (wave-69 drill finding).
+`tools/build_cot_viewer.py` writes `index.html` into `$COT_VIEW_DIR` if set, else
+`/home/z/my-project/cf-deploy/cot-view` where that folder's parent exists, else
+`cot-view/` in the repo root.
 
 ### 6. Export + upload an organ candidate (fail-closed self-verify first)
 
@@ -128,7 +129,7 @@ node scripts/export_organ_bundle.mjs
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `KeyError: 'MOTHQUANTUM_API_KEY'` / `'DEEPSEEK_API_KEY'` (Python) or the pipeline's fail-closed dry-run FAIL rows | Keys not in the key file | `set -a; . /home/z/my-project/.env.keys; set +a` — the Python pipeline reads the FOUR keys (`DEEPSEEK_API_KEY`, `TYPESAFE_API_KEY`, `DEEPINFRA_API_KEY`, `MOTHQUANTUM_API_KEY`) ONLY from that file (env vars are ignored; `MOTHQUANTUM_API_KEY` is a hard module-level requirement, `cot_decompose.py:71`); the two FAIL rows in run-1's ledger are exactly this — operator dry-run without keys |
+| `missing keys: …` (Python) or the pipeline's fail-closed dry-run FAIL rows | Keys not found | Export the four keys or point `COT_KEYS_FILE` at a key file; the two FAIL rows in run-1's ledger are an operator dry-run without keys |
 | Sample returns empty content with `finish=length` | The reasoner burned the whole budget on hidden reasoning | The burn-guard retries at 3× automatically; if you call models yourself, budget 12k→36k and check `finish_reason` |
 | Decomposed JSON is broken/malformed | Model output drifted from the strict compact-JSON contract | The repair loop retries once — but run-1's lesson: repair prompts MUST carry the verbatim CoT, or you get generic contamination |
 | Cross-review verdicts truncated/lost | Output budget too small for the candidate count | Budget ≈ candidates × expected verdict tokens × margin; assert verdict count == candidate count |

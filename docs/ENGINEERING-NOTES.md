@@ -111,7 +111,8 @@ Measured (receipted):
 
 - **Local**: Node ≥ 18 and Python ≥ 3.9; zero npm/pip dependencies. Keys via
   `/home/z/my-project/.env.keys` (outside the repo, mode 600) — the Python pipeline
-  reads ONLY that file, while Node clients (`scripts/clients.mjs`) also read process
+  reads that file or `$COT_KEYS_FILE` or a gitignored `.env.keys`, then the environment,
+  while Node clients (`scripts/clients.mjs`) also read process
   env; the organ uploader reads `WORKER_UPLOAD_TOKEN` from env and never echoes it.
 - **Pre-push ritual**: `node scripts/keyscan.mjs` (must be CLEAN or only
   RECEIPTED-BENIGN rows; paste the summary line into the push receipt), then push with

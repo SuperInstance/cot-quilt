@@ -7,9 +7,8 @@ input-output simulator for thoroughness (already receipted); here the CHEAP
 cells beta/play-test the graph: would it help YOU implement? which cell is
 missing? Then jev-latest distills the graph into routing rules.
 """
-import json, glob, sys, urllib.request, urllib.error, time
-sys.path.insert(0, '/home/z/my-project/cot-quilt')
-from cot_decompose import typesafe, KEYS
+import json, glob, os, sys, urllib.request, urllib.error, time
+from cot_decompose import typesafe, KEYS, ROOT
 
 DEEPINFRA_KEY = KEYS['DEEPINFRA_API_KEY']
 
@@ -33,7 +32,7 @@ def deepinfra(model, prompt_text, max_tokens=900):
     except Exception as e:
         return {'content': None, 'finish': None, 'error': str(e)[:150], 'ms': int((time.time() - t0) * 1000)}
 
-rec = json.load(open(sorted(glob.glob('/home/z/my-project/cot-quilt/runs/*/receipt.json'))[-1]))
+rec = json.load(open(sorted(glob.glob(os.path.join(ROOT, 'runs', '*', 'receipt.json')))[-1]))
 prompt = rec['prompt']
 g2 = rec['_g2_cache']
 judge = rec['judge']
@@ -77,6 +76,6 @@ print('\n=== typesafe ROUTES ===')
 print(json.dumps(ts.get('answers'), indent=1)[:700])
 
 out = {'playtest': verdicts, 'routes': ts, 'run': rec['run']}
-with open('/home/z/my-project/cot-quilt/runs/playtest-' + rec['run'] + '.json', 'w') as f:
+with open(os.path.join(ROOT, 'runs', 'playtest-' + rec['run'] + '.json'), 'w') as f:
     json.dump(out, f, indent=1, ensure_ascii=False)
 print('\nsaved playtest receipt.')
